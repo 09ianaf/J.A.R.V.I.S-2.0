@@ -1,3 +1,11 @@
+## Vista web
+
+La interfaz visual de J.A.R.V.I.S. está publicada en GitHub Pages: https://09ianaf.github.io/J.A.R.V.I.S-2.0/
+
+La web incluye navegación, panel de control, conversación de demostración, dispositivos, herramientas, historial y ajustes. Las interacciones visuales funcionan; el motor de IA y las integraciones reales se conectarán en fases posteriores.
+
+---
+
 # J.A.R.V.I.S. 2.0
 
 Asistente personal multiplataforma para **Windows y Android**. Esta versión comienza con una plantilla Flutter futurista y modular; las funciones reales se conectarán progresivamente.
