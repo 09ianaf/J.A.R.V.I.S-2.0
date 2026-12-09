@@ -80,7 +80,7 @@ class _JarvisShellState extends State<JarvisShell> {
     });
     await save('jarvis_history',history);
   }
-  String dateLabel(DateTime d) => '\${d.day.toString().padLeft(2,'0')}/\${d.month.toString().padLeft(2,'0')}/\${d.year}';
+  String dateLabel(DateTime d) => '${d.day.toString().padLeft(2,'0')}/${d.month.toString().padLeft(2,'0')}/${d.year}';
   String monthName(int m) => const ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][m-1];
   bool sameDay(DateTime a,DateTime b)=>a.year==b.year&&a.month==b.month&&a.day==b.day;
 
@@ -156,7 +156,7 @@ class _JarvisShellState extends State<JarvisShell> {
 
   Widget homePage(){
     final open=tasks.where((e)=>e['done']!=true).length;
-    final today=events.where((e){final d=DateTime.tryParse('\${e['date']}');return d!=null&&sameDay(d,DateTime.now());}).length;
+    final today=events.where((e){final d=DateTime.tryParse('${e['date']}');return d!=null&&sameDay(d,DateTime.now());}).length;
     return page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('BUENOS DÍAS, JEFE',style:TextStyle(color:cyan,fontSize:10,letterSpacing:2.4)),
       const SizedBox(height:8),const Text('¿En qué puedo ayudarte?',style:TextStyle(fontSize:30,fontWeight:FontWeight.w300)),
@@ -173,7 +173,7 @@ class _JarvisShellState extends State<JarvisShell> {
       const SizedBox(height:22),const Text('RESUMEN DEL SISTEMA',style:TextStyle(color:muted,fontSize:10,letterSpacing:2)),
       const SizedBox(height:12),
       LayoutBuilder(builder:(c,box)=>GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:box.maxWidth<560?2:4,crossAxisSpacing:10,mainAxisSpacing:10,childAspectRatio:1.5,children:[
-        summary('Notas','\${notes.length}',Icons.sticky_note_2),summary('Pendientes','$open',Icons.task_alt),summary('Eventos hoy','$today',Icons.event),summary('Actividad','\${history.length}',Icons.history),
+        summary('Notas','${notes.length}',Icons.sticky_note_2),summary('Pendientes','$open',Icons.task_alt),summary('Eventos hoy','$today',Icons.event),summary('Actividad','${history.length}',Icons.history),
       ])),
       const SizedBox(height:20),const Text('ACCESO RÁPIDO',style:TextStyle(color:muted,fontSize:10,letterSpacing:2)),const SizedBox(height:10),
       Wrap(spacing:8,runSpacing:8,children:[
@@ -191,7 +191,7 @@ class _JarvisShellState extends State<JarvisShell> {
   Widget notesPage()=>page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     heading('Notas','Guarda ideas e información importante.'),addButton('Nueva nota',()=>editNote()),const SizedBox(height:15),
     if(notes.isEmpty)empty(Icons.note_add_outlined,'Todavía no hay notas','Crea tu primera nota para empezar.')
-    else ...notes.map((n)=>entryCard('\${n['title']}','\${n['body']??''}','Actualizada: \${dateLabel(DateTime.tryParse('\${n['updated']}')??DateTime.now())}',()=>editNote(note:n),()=>remove(notes,n,'jarvis_notes','Nota eliminada'))),
+    else ...notes.map((n)=>entryCard('${n['title']}','${n['body']??''}','Actualizada: ${dateLabel(DateTime.tryParse('${n['updated']}')??DateTime.now())}',()=>editNote(note:n),()=>remove(notes,n,'jarvis_notes','Nota eliminada'))),
   ]));
   Widget entryCard(String title,String body,String meta,VoidCallback edit,VoidCallback delete)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:const Color(0xFF1B3043))),child:Row(children:[
     const Icon(Icons.sticky_note_2_outlined,color:cyan),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -200,7 +200,7 @@ class _JarvisShellState extends State<JarvisShell> {
   ]));
 
   Future<void> editNote({Map<String,dynamic>? note}) async {
-    final t=TextEditingController(text:'\${note?['title']??''}'), b=TextEditingController(text:'\${note?['body']??''}');
+    final t=TextEditingController(text:'${note?['title']??''}'), b=TextEditingController(text:'${note?['body']??''}');
     final result=await showDialog<List<String>>(context:context,builder:(c)=>AlertDialog(backgroundColor:panel,title:Text(note==null?'Nueva nota':'Editar nota'),content:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[
       TextField(controller:t,autofocus:true,maxLength:80,decoration:const InputDecoration(labelText:'Título')),
       TextField(controller:b,minLines:4,maxLines:7,decoration:const InputDecoration(labelText:'Contenido')),
@@ -215,10 +215,10 @@ class _JarvisShellState extends State<JarvisShell> {
     heading('Tareas','Organiza lo que tienes pendiente.'),addButton('Nueva tarea',()=>editTask()),const SizedBox(height:15),
     if(tasks.isEmpty)empty(Icons.task_alt,'Todo despejado','Añade una tarea cuando tengas algo que hacer.')
     else ...tasks.map((task)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(11),border:Border.all(color:const Color(0xFF1B3043))),child:Row(children:[
-      Checkbox(value:task['done']==true,activeColor:cyan,onChanged:(v)async{setState(()=>task['done']=v??false);await save('jarvis_tasks',tasks);await log(v==true?'Tarea completada':'Tarea reabierta','\${task['title']}');}),
+      Checkbox(value:task['done']==true,activeColor:cyan,onChanged:(v)async{setState(()=>task['done']=v??false);await save('jarvis_tasks',tasks);await log(v==true?'Tarea completada':'Tarea reabierta','${task['title']}');}),
       Expanded(child:InkWell(onTap:()=>editTask(task:task),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('\${task['title']}',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold,decoration:task['done']==true?TextDecoration.lineThrough:null,color:task['done']==true?muted:Colors.white)),
-        Text('\${task['priority']??'Normal'}\${task['due']==null?'':' • \${dateLabel(DateTime.parse(task['due']))}'}',style:const TextStyle(color:muted,fontSize:10)),
+        Text('${task['title']}',style:TextStyle(fontSize:12,fontWeight:FontWeight.bold,decoration:task['done']==true?TextDecoration.lineThrough:null,color:task['done']==true?muted:Colors.white)),
+        Text('${task['priority']??'Normal'}${task['due']==null?'':' • ${dateLabel(DateTime.parse(task['due']))}'}',style:const TextStyle(color:muted,fontSize:10)),
       ]))),
       IconButton(onPressed:()=>editTask(task:task),icon:const Icon(Icons.edit_outlined,color:cyan,size:17)),
       IconButton(onPressed:()=>remove(tasks,task,'jarvis_tasks','Tarea eliminada'),icon:const Icon(Icons.delete_outline,color:Colors.redAccent,size:18)),
@@ -226,33 +226,33 @@ class _JarvisShellState extends State<JarvisShell> {
   ]));
 
   Future<void> editTask({Map<String,dynamic>? task}) async {
-    final t=TextEditingController(text:'\${task?['title']??''}');
-    String priority='\${task?['priority']??'Normal'}';DateTime? due=DateTime.tryParse('\${task?['due']??''}');
+    final t=TextEditingController(text:'${task?['title']??''}');
+    String priority='${task?['priority']??'Normal'}';DateTime? due=DateTime.tryParse('${task?['due']??''}');
     final result=await showDialog<Map<String,dynamic>>(context:context,builder:(c)=>StatefulBuilder(builder:(c,ds)=>AlertDialog(backgroundColor:panel,title:Text(task==null?'Nueva tarea':'Editar tarea'),content:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[
       TextField(controller:t,autofocus:true,maxLength:100,decoration:const InputDecoration(labelText:'Tarea')),
       DropdownButtonFormField<String>(value:priority,decoration:const InputDecoration(labelText:'Prioridad'),items:['Baja','Normal','Alta'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>ds(()=>priority=v??'Normal')),
-      Row(children:[Expanded(child:Text(due==null?'Sin fecha límite':'Fecha: \${dateLabel(due!)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final d=await showDatePicker(context:c,initialDate:due??DateTime.now(),firstDate:DateTime(2020),lastDate:DateTime(2100));if(d!=null)ds(()=>due=d);},child:const Text('Elegir fecha')),if(due!=null)IconButton(onPressed:()=>ds(()=>due=null),icon:const Icon(Icons.close,size:16))]),
+      Row(children:[Expanded(child:Text(due==null?'Sin fecha límite':'Fecha: ${dateLabel(due!)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final d=await showDatePicker(context:c,initialDate:due??DateTime.now(),firstDate:DateTime(2020),lastDate:DateTime(2100));if(d!=null)ds(()=>due=d);},child:const Text('Elegir fecha')),if(due!=null)IconButton(onPressed:()=>ds(()=>due=null),icon:const Icon(Icons.close,size:16))]),
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancelar')),FilledButton(onPressed:()=>t.text.trim().isEmpty?null:Navigator.pop(c,{'title':t.text.trim(),'priority':priority,'due':due?.toIso8601String()}),child:const Text('Guardar'))])));
     t.dispose();if(result==null)return;
     setState((){if(task==null){tasks.insert(0,{...result,'done':false});}else{task.addAll(result);}});
-    await save('jarvis_tasks',tasks);await log(task==null?'Tarea creada':'Tarea editada','\${result['title']}');
+    await save('jarvis_tasks',tasks);await log(task==null?'Tarea creada':'Tarea editada','${result['title']}');
   }
 
   Widget calendarPage(){
     final first=DateTime(month.year,month.month,1),count=DateTime(month.year,month.month+1,0).day,offset=first.weekday-1;
-    final dayEvents=events.where((e){final d=DateTime.tryParse('\${e['date']}');return d!=null&&sameDay(d,selectedDay);}).toList();
+    final dayEvents=events.where((e){final d=DateTime.tryParse('${e['date']}');return d!=null&&sameDay(d,selectedDay);}).toList();
     return page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       heading('Calendario','Consulta tus fechas y organiza eventos.'),
       Row(children:[
         IconButton(onPressed:()=>setState(()=>month=DateTime(month.year,month.month-1)),icon:const Icon(Icons.chevron_left,color:cyan)),
-        Expanded(child:Text('\${monthName(month.month)} \${month.year}',textAlign:TextAlign.center,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold))),
+        Expanded(child:Text('${monthName(month.month)} ${month.year}',textAlign:TextAlign.center,style:const TextStyle(fontSize:17,fontWeight:FontWeight.bold))),
         IconButton(onPressed:()=>setState(()=>month=DateTime(month.year,month.month+1)),icon:const Icon(Icons.chevron_right,color:cyan)),
       ]),
       Container(padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF1B3043))),child:Column(children:[
         Row(children:['L','M','X','J','V','S','D'].map((d)=>Expanded(child:Center(child:Padding(padding:const EdgeInsets.all(8),child:Text(d,style:const TextStyle(color:muted,fontSize:11)))))).toList()),
         GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:offset+count,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:7,mainAxisSpacing:4,crossAxisSpacing:4),itemBuilder:(c,i){
           if(i<offset)return const SizedBox.shrink();final day=i-offset+1,d=DateTime(month.year,month.month,day),isSelected=sameDay(d,selectedDay);
-          final has=events.any((e){final x=DateTime.tryParse('\${e['date']}');return x!=null&&sameDay(x,d);});
+          final has=events.any((e){final x=DateTime.tryParse('${e['date']}');return x!=null&&sameDay(x,d);});
           return InkWell(borderRadius:BorderRadius.circular(8),onTap:()=>setState(()=>selectedDay=d),child:Container(decoration:BoxDecoration(color:isSelected?cyan.withValues(alpha:.18):null,border: isSelected?Border.all(color:cyan):null,borderRadius:BorderRadius.circular(8)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
             Text('$day',style:TextStyle(color:isSelected?cyan:Colors.white,fontWeight:isSelected?FontWeight.bold:null,fontSize:12)),
             if(has)Container(width:4,height:4,decoration:const BoxDecoration(color:green,shape:BoxShape.circle)),
@@ -260,39 +260,39 @@ class _JarvisShellState extends State<JarvisShell> {
         }),
       ])),
       const SizedBox(height:18),
-      Row(children:[Expanded(child:Text('EVENTOS · \${dateLabel(selectedDay)}',style:const TextStyle(color:muted,fontSize:10,letterSpacing:1.4))),TextButton.icon(onPressed:()=>editEvent(date:selectedDay),icon:const Icon(Icons.add,size:16),label:const Text('Añadir'))]),
+      Row(children:[Expanded(child:Text('EVENTOS · ${dateLabel(selectedDay)}',style:const TextStyle(color:muted,fontSize:10,letterSpacing:1.4))),TextButton.icon(onPressed:()=>editEvent(date:selectedDay),icon:const Icon(Icons.add,size:16),label:const Text('Añadir'))]),
       if(dayEvents.isEmpty)empty(Icons.event_available,'No hay eventos este día','Añade uno con el botón superior.')
-      else ...dayEvents.map((e)=>entryCard('\${e['title']}','\${e['notes']??''}','\${e['time']??''}',()=>editEvent(event:e),()=>remove(events,e,'jarvis_events','Evento eliminado'))),
+      else ...dayEvents.map((e)=>entryCard('${e['title']}','${e['notes']??''}','${e['time']??''}',()=>editEvent(event:e),()=>remove(events,e,'jarvis_events','Evento eliminado'))),
     ]));
   }
 
   Future<void> editEvent({Map<String,dynamic>? event,DateTime? date}) async {
-    final t=TextEditingController(text:'\${event?['title']??''}'),n=TextEditingController(text:'\${event?['notes']??''}');
-    DateTime d=DateTime.tryParse('\${event?['date']??''}')??date??selectedDay;
-    TimeOfDay? time;final old='\${event?['time']??''}';if(old.contains(':')){final p=old.split(':');time=TimeOfDay(hour:int.tryParse(p[0])??9,minute:int.tryParse(p[1])??0);}
+    final t=TextEditingController(text:'${event?['title']??''}'),n=TextEditingController(text:'${event?['notes']??''}');
+    DateTime d=DateTime.tryParse('${event?['date']??''}')??date??selectedDay;
+    TimeOfDay? time;final old='${event?['time']??''}';if(old.contains(':')){final p=old.split(':');time=TimeOfDay(hour:int.tryParse(p[0])??9,minute:int.tryParse(p[1])??0);}
     final result=await showDialog<Map<String,String>>(context:context,builder:(c)=>StatefulBuilder(builder:(c,ds)=>AlertDialog(backgroundColor:panel,title:Text(event==null?'Nuevo evento':'Editar evento'),content:SizedBox(width:420,child:Column(mainAxisSize:MainAxisSize.min,children:[
       TextField(controller:t,autofocus:true,decoration:const InputDecoration(labelText:'Evento')),
       TextField(controller:n,maxLines:3,decoration:const InputDecoration(labelText:'Detalles (opcional)')),
-      Row(children:[Expanded(child:Text('Fecha: \${dateLabel(d)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final x=await showDatePicker(context:c,initialDate:d,firstDate:DateTime(2020),lastDate:DateTime(2100));if(x!=null)ds(()=>d=x);},child:const Text('Cambiar'))]),
-      Row(children:[Expanded(child:Text(time==null?'Sin hora':'Hora: \${time!.format(c)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final x=await showTimePicker(context:c,initialTime:time??const TimeOfDay(hour:9,minute:0));if(x!=null)ds(()=>time=x);},child:const Text('Elegir hora')),if(time!=null)IconButton(onPressed:()=>ds(()=>time=null),icon:const Icon(Icons.close,size:16))]),
-    ])),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancelar')),FilledButton(onPressed:()=>t.text.trim().isEmpty?null:Navigator.pop(c,{'title':t.text.trim(),'notes':n.text.trim(),'date':DateTime(d.year,d.month,d.day).toIso8601String(),'time':time==null?'':'\${time!.hour.toString().padLeft(2,'0')}:\${time!.minute.toString().padLeft(2,'0')}'}),child:const Text('Guardar'))])));
+      Row(children:[Expanded(child:Text('Fecha: ${dateLabel(d)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final x=await showDatePicker(context:c,initialDate:d,firstDate:DateTime(2020),lastDate:DateTime(2100));if(x!=null)ds(()=>d=x);},child:const Text('Cambiar'))]),
+      Row(children:[Expanded(child:Text(time==null?'Sin hora':'Hora: ${time!.format(c)}',style:const TextStyle(color:muted,fontSize:11))),TextButton(onPressed:()async{final x=await showTimePicker(context:c,initialTime:time??const TimeOfDay(hour:9,minute:0));if(x!=null)ds(()=>time=x);},child:const Text('Elegir hora')),if(time!=null)IconButton(onPressed:()=>ds(()=>time=null),icon:const Icon(Icons.close,size:16))]),
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancelar')),FilledButton(onPressed:()=>t.text.trim().isEmpty?null:Navigator.pop(c,{'title':t.text.trim(),'notes':n.text.trim(),'date':DateTime(d.year,d.month,d.day).toIso8601String(),'time':time==null?'':'${time!.hour.toString().padLeft(2,'0')}:${time!.minute.toString().padLeft(2,'0')}'}),child:const Text('Guardar'))])));
     t.dispose();n.dispose();if(result==null)return;
     setState((){if(event==null){events.add(result);}else{event.addAll(result);}selectedDay=DateTime.parse(result['date']!);month=DateTime(selectedDay.year,selectedDay.month);});
     await save('jarvis_events',events);await log(event==null?'Evento creado':'Evento editado',result['title']!);
   }
 
   Future<void> remove(List<Map<String,dynamic>> list,Map<String,dynamic> item,String key,String label) async {
-    final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(backgroundColor:panel,title:Text(label),content:Text('¿Quieres eliminar "\${item['title']}"?'),actions:[
+    final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(backgroundColor:panel,title:Text(label),content:Text('¿Quieres eliminar "${item['title']}"?'),actions:[
       TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Eliminar')),
     ]))??false;
-    if(!yes)return;setState(()=>list.remove(item));await save(key,list);await log(label,'\${item['title']}');
+    if(!yes)return;setState(()=>list.remove(item));await save(key,list);await log(label,'${item['title']}');
   }
 
   Widget historyPage()=>page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     heading('Historial','Actividad reciente de J.A.R.V.I.S.'),
     Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:history.isEmpty?null:()async{setState(()=>history.clear());await save('jarvis_history',history);},icon:const Icon(Icons.delete_outline),label:const Text('Borrar historial'))),
     if(history.isEmpty)empty(Icons.history,'Sin actividad registrada','Las acciones aparecerán aquí.')
-    else ...history.map((h)=>ListTile(leading:const Icon(Icons.bolt,color:cyan),title:Text('\${h['action']}',style:const TextStyle(fontSize:12)),subtitle:Text('\${h['detail']}',style:const TextStyle(color:muted,fontSize:10)),trailing:Text(dateLabel(DateTime.tryParse('\${h['at']}')??DateTime.now()),style:const TextStyle(color:muted,fontSize:9)))),
+    else ...history.map((h)=>ListTile(leading:const Icon(Icons.bolt,color:cyan),title:Text('${h['action']}',style:const TextStyle(fontSize:12)),subtitle:Text('${h['detail']}',style:const TextStyle(color:muted,fontSize:10)),trailing:Text(dateLabel(DateTime.tryParse('${h['at']}')??DateTime.now()),style:const TextStyle(color:muted,fontSize:9)))),
   ]));
 
   Widget settingsPage()=>page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
