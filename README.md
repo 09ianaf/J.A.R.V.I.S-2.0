@@ -2,13 +2,13 @@
 
 La interfaz visual de J.A.R.V.I.S. está publicada en GitHub Pages: https://09ianaf.github.io/J.A.R.V.I.S-2.0/
 
-La web incluye navegación, panel de control, conversación de demostración, dispositivos, herramientas, historial y ajustes. Las interacciones visuales funcionan; el motor de IA y las integraciones reales se conectarán en fases posteriores.
+La web incluye navegación, panel de control, conversación de demostración, dispositivos, herramientas, historial y ajustes. Las funciones de organización de la aplicación Flutter guardan notas, tareas, eventos e historial localmente en el dispositivo. La interfaz web de GitHub Pages es una demostración independiente; todavía no sincroniza datos con la aplicación Flutter.
 
 ---
 
 # J.A.R.V.I.S. 2.0
 
-Asistente personal multiplataforma para **Windows y Android**. Esta versión comienza con una plantilla Flutter futurista y modular; las funciones reales se conectarán progresivamente.
+Asistente personal multiplataforma para **Windows y Android**. Esta versión incluye un núcleo Flutter funcional para Windows y Android: notas, tareas, calendario, historial y preferencias con almacenamiento local. El control de dispositivos, las integraciones externas y la IA se incorporarán en fases posteriores.
 
 ## Estado de esta versión
 
@@ -17,7 +17,10 @@ Asistente personal multiplataforma para **Windows y Android**. Esta versión com
 - [x] Navegación entre Inicio, Conversación, Dispositivos, Herramientas, Historial y Ajustes.
 - [x] Panel de módulos y estado de integración.
 - [ ] Motor de IA y conversación real.
-- [ ] Memoria persistente.
+- [x] Núcleo local de organización con notas, tareas, calendario e historial.
+- [x] Persistencia local multiplataforma mediante SharedPreferences.
+- [x] Preferencias básicas guardadas en el dispositivo.
+- [ ] Memoria contextual inteligente (se deja para la fase final).
 - [ ] Voz y permisos de micrófono.
 - [ ] Integraciones con calendario, correo y Spotify.
 - [ ] Comunicación segura entre Windows y Android.
