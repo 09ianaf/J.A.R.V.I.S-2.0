@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,7 +50,7 @@ class _JarvisShellState extends State<JarvisShell> {
   final sections = const [
     ('Inicio', Icons.grid_view_rounded), ('Notas', Icons.sticky_note_2_outlined),
     ('Tareas', Icons.check_circle_outline), ('Calendario', Icons.calendar_month_outlined),
-    ('Historial', Icons.history_rounded), ('Ajustes', Icons.settings_rounded),
+    ('Windows', Icons.desktop_windows_rounded), ('Historial', Icons.history_rounded), ('Ajustes', Icons.settings_rounded),
   ];
 
   @override
@@ -144,7 +146,7 @@ class _JarvisShellState extends State<JarvisShell> {
     ]),
   );
 
-  Widget content()=>switch(selected){1=>notesPage(),2=>tasksPage(),3=>calendarPage(),4=>historyPage(),5=>settingsPage(),_=>homePage()};
+  Widget content()=>switch(selected){1=>notesPage(),2=>tasksPage(),3=>calendarPage(),4=>windowsPage(),5=>historyPage(),6=>settingsPage(),_=>homePage()};
   Widget page(Widget child)=>SingleChildScrollView(padding:EdgeInsets.all(compact?15:27),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:1150),child:child));
   Widget heading(String title,String sub)=>Padding(padding:const EdgeInsets.only(bottom:18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text(title,style:const TextStyle(fontSize:28,fontWeight:FontWeight.w500)),const SizedBox(height:5),Text(sub,style:const TextStyle(color:muted,fontSize:12)),
@@ -181,12 +183,79 @@ class _JarvisShellState extends State<JarvisShell> {
         OutlinedButton.icon(onPressed:()=>editTask(),icon:const Icon(Icons.add_task),label:const Text('Nueva tarea')),
         OutlinedButton.icon(onPressed:()=>editEvent(),icon:const Icon(Icons.event),label:const Text('Nuevo evento')),
       ]),
-      const SizedBox(height:18),const Text('Sincronización entre dispositivos y control de Windows llegarán en las siguientes fases. IA reservada para el final.',style:TextStyle(color:muted,fontSize:11,height:1.5)),
+      const SizedBox(height:18),const Text('El módulo de Windows permite abrir herramientas del sistema desde esta aplicación de escritorio. La IA sigue reservada para el final.',style:TextStyle(color:muted,fontSize:11,height:1.5)),
     ]));
   }
   Widget summary(String title,String value,IconData icon)=>Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:const Color(0xFF1B3043))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
     Icon(icon,color:cyan),Text(value,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w600)),Text(title,style:const TextStyle(color:muted,fontSize:10)),
   ]));
+
+  bool get isWindowsHost => !kIsWeb && Platform.isWindows;
+
+  Future<void> runWindowsAction(String label,String executable) async {
+    if (!isWindowsHost) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Esta acción solo está disponible en la aplicación de Windows.')));
+      return;
+    }
+    final approved=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      backgroundColor:panel,
+      title:const Text('Confirmar acción'),
+      content:Text('J.A.R.V.I.S. va a abrir $label en este PC. ¿Quieres continuar?'),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancelar')),
+        FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Abrir')),
+      ],
+    ))??false;
+    if(!approved)return;
+    try {
+      await Process.start(executable, const [], mode:ProcessStartMode.detached);
+      await log('Aplicación abierta',label);
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$label se ha iniciado.')));
+    } catch (e) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo abrir $label. Comprueba que esté disponible en Windows.')));
+    }
+  }
+
+  Widget windowsPage()=>page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    heading('Control de Windows','Abre aplicaciones conocidas de tu ordenador con tu confirmación.'),
+    Container(width:double.infinity,padding:const EdgeInsets.all(16),decoration:BoxDecoration(
+      color:panel,borderRadius:BorderRadius.circular(14),border:Border.all(color:const Color(0xFF29445A))),
+      child:Row(children:[
+        Icon(isWindowsHost?Icons.desktop_windows_rounded:Icons.phone_android_rounded,color:cyan,size:30),
+        const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(isWindowsHost?'PC WINDOWS DETECTADO':'MODO NO WINDOWS',style:const TextStyle(fontWeight:FontWeight.bold,fontSize:12)),
+          const SizedBox(height:4),
+          Text(isWindowsHost?'Las acciones se ejecutarán en este ordenador.':'Para controlar el PC, ejecuta la versión de escritorio de J.A.R.V.I.S. en Windows.',style:const TextStyle(color:muted,fontSize:11)),
+        ])),
+        Icon(Icons.circle,size:8,color:isWindowsHost?green:muted),
+      ]),
+    ),
+    const SizedBox(height:20),
+    const Text('APLICACIONES DISPONIBLES',style:TextStyle(color:muted,fontSize:10,letterSpacing:1.8)),
+    const SizedBox(height:10),
+    if(!isWindowsHost) empty(Icons.desktop_access_disabled,'Control local no disponible','Este módulo solo funciona al ejecutar J.A.R.V.I.S. como aplicación de Windows.')
+    else Wrap(spacing:10,runSpacing:10,children:[
+      _windowsActionCard('Bloc de notas','Escribir y editar texto.',Icons.edit_note_rounded,()=>runWindowsAction('Bloc de notas','notepad.exe')),
+      _windowsActionCard('Calculadora','Realizar cálculos.',Icons.calculate_outlined,()=>runWindowsAction('Calculadora','calc.exe')),
+      _windowsActionCard('Explorador de archivos','Consultar tus carpetas.',Icons.folder_open_outlined,()=>runWindowsAction('Explorador de archivos','explorer.exe')),
+      _windowsActionCard('Paint','Abrir el editor de imágenes.',Icons.brush_outlined,()=>runWindowsAction('Paint','mspaint.exe')),
+      _windowsActionCard('Administrador de tareas','Consultar procesos y rendimiento.',Icons.monitor_heart_outlined,()=>runWindowsAction('Administrador de tareas','taskmgr.exe')),
+    ]),
+    const SizedBox(height:18),
+    const Card(color:Color(0xFF101A29),child:Padding(padding:EdgeInsets.all(14),child:Text('Seguridad: J.A.R.V.I.S. solo puede iniciar las aplicaciones incluidas en esta lista. No ejecuta comandos escritos libremente, no modifica archivos y pide confirmación antes de cada apertura.',style:TextStyle(color:muted,fontSize:11,height:1.5)))),
+  ]));
+
+  Widget _windowsActionCard(String title,String subtitle,IconData icon,VoidCallback onTap)=>SizedBox(
+    width:220,child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(13),child:Container(
+      padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:const Color(0xFF29445A))),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Icon(icon,color:cyan,size:27),const SizedBox(height:14),
+        Text(title,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:13)),
+        const SizedBox(height:5),Text(subtitle,style:const TextStyle(color:muted,fontSize:10)),
+        const SizedBox(height:12),const Row(children:[Text('ABRIR',style:TextStyle(color:cyan,fontSize:9,letterSpacing:1.5)),SizedBox(width:5),Icon(Icons.arrow_forward_rounded,color:cyan,size:13)]),
+      ]),
+    )),
+  );
 
   Widget notesPage()=>page(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     heading('Notas','Guarda ideas e información importante.'),addButton('Nueva nota',()=>editNote()),const SizedBox(height:15),
