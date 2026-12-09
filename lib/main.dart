@@ -306,4 +306,3 @@ class _JarvisShellState extends State<JarvisShell> {
   ]));
 
 }
-}
