@@ -8,7 +8,7 @@ La web incluye navegación, panel de control, conversación de demostración, di
 
 # J.A.R.V.I.S. 2.0
 
-Asistente personal multiplataforma para **Windows y Android**. Esta versión incluye un núcleo Flutter funcional para Windows y Android: notas, tareas, calendario, historial y preferencias con almacenamiento local. El control de dispositivos, las integraciones externas y la IA se incorporarán en fases posteriores.
+Asistente personal multiplataforma para **Windows y Android**. Esta versión incluye un núcleo Flutter funcional para Windows y Android: notas, tareas, calendario, historial y preferencias con almacenamiento local. El módulo inicial de control de Windows permite abrir aplicaciones conocidas mediante una lista cerrada y confirmación por acción. Las integraciones externas y la IA se incorporarán en fases posteriores.
 
 ## Estado de esta versión
 
@@ -24,7 +24,8 @@ Asistente personal multiplataforma para **Windows y Android**. Esta versión inc
 - [ ] Voz y permisos de micrófono.
 - [ ] Integraciones con calendario, correo y Spotify.
 - [ ] Comunicación segura entre Windows y Android.
-- [ ] Acciones locales con confirmación explícita.
+- [x] Acciones locales limitadas a una lista permitida y con confirmación explícita.
+- [x] Módulo Windows para abrir Bloc de notas, Calculadora, Explorador, Paint y Administrador de tareas (solo en la app de escritorio).
 
 **Importante:** los módulos que aparecen como pendientes son marcadores visuales. No ejecutan todavía las funciones anunciadas.
 
@@ -81,3 +82,8 @@ flutter build windows --release
 - **Dispositivos:** vinculación segura y revocable entre equipos.
 
 No se garantiza IA ilimitada sin coste: cualquier proveedor gratuito puede imponer cuotas, límites o cambios de condiciones.
+
+
+## Control inicial de Windows
+
+El apartado **Windows** solo ejecuta acciones cuando J.A.R.V.I.S. se inicia como aplicación de escritorio en Windows. En esta primera fase puede abrir Bloc de notas, Calculadora, Explorador de archivos, Paint y Administrador de tareas. Cada apertura requiere confirmación. No hay ejecución de comandos arbitrarios ni control remoto desde la web de GitHub Pages.
